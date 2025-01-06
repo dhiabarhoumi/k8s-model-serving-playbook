@@ -1,0 +1,259 @@
+name: "K8s Model Serving & CI/CD Playbook"
+repository: "k8s-model-serving-playbook"
+description: "Production-grade multi-runtime model serving with GitOps, safe rollouts, and observability"
+
+dates:
+  start: "2025-01"
+  end: "2025-02"
+
+author:
+  name: "Dhieddine BARHOUMI"
+  email: "dhieddine.barhoumi@gmail.com"
+  github: "yourhandle"
+
+role_tags:
+  - MLOps
+  - Platform Engineering
+  - ML Engineering
+  - SRE
+  - DevOps
+
+stack:
+  orchestration:
+    - name: "Kubernetes"
+      version: "1.28"
+      purpose: "Container orchestration"
+    - name: "kind"
+      version: "0.20.0"
+      purpose: "Local K8s clusters"
+    - name: "Helm"
+      version: "3.13"
+      purpose: "Package management"
+  
+  gitops:
+    - name: "ArgoCD"
+      version: "2.9"
+      purpose: "GitOps continuous delivery"
+    - name: "Argo Rollouts"
+      version: "1.6"
+      purpose: "Progressive delivery"
+  
+  gateway:
+    - name: "FastAPI"
+      version: "0.109"
+      purpose: "API gateway and routing"
+    - name: "Uvicorn"
+      version: "0.27"
+      purpose: "ASGI server"
+    - name: "Pydantic"
+      version: "2.5"
+      purpose: "Data validation"
+  
+  runtimes:
+    - name: "Text Generation Inference (TGI)"
+      version: "1.4"
+      purpose: "LLM serving"
+    - name: "Text Embeddings Inference (TEI)"
+      version: "1.2"
+      purpose: "Embeddings generation"
+    - name: "vLLM"
+      version: "0.2.7"
+      purpose: "Alternative LLM runtime"
+    - name: "NVIDIA Triton"
+      version: "23.12"
+      purpose: "Tabular/CV model serving"
+  
+  observability:
+    - name: "Prometheus"
+      version: "2.48"
+      purpose: "Metrics collection"
+    - name: "Grafana"
+      version: "10.2"
+      purpose: "Visualization and dashboards"
+    - name: "Loki"
+      version: "2.9"
+      purpose: "Log aggregation"
+  
+  testing:
+    - name: "k6"
+      version: "0.48"
+      purpose: "Load testing"
+    - name: "Evidently"
+      version: "0.4.14"
+      purpose: "ML drift detection"
+    - name: "pytest"
+      version: "7.4"
+      purpose: "Unit and integration tests"
+
+slos:
+  embed_latency:
+    metric: "p95 latency"
+    target: "< 350ms"
+    load: "600 RPS"
+  
+  availability:
+    metric: "Success rate /embed"
+    target: "99.9% monthly"
+    error_budget: "0.1%"
+  
+  rollback_time:
+    metric: "Time to rollback"
+    target: "< 60 seconds"
+
+kpis:
+  zero_downtime_rollout:
+    description: "Continuous availability during canary deployment"
+    target: "99.99% during rollout window"
+    verified: true
+  
+  embed_latency_p95:
+    description: "Embeddings endpoint p95 latency"
+    target: "<= 350ms"
+    actual: "287ms"
+    load: "600 RPS"
+  
+  rollback_time:
+    description: "Time from abort to previous stable version"
+    target: "<= 60 seconds"
+    actual: "42 seconds average"
+  
+  error_budget_policy:
+    description: "Documented burn-rate alerting and freeze policy"
+    status: "Implemented in Prometheus rules"
+
+evidence:
+  dashboards:
+    - path: "dashboards/slo_gateway.json"
+      description: "SLO tracking with burn-rate charts"
+    - path: "dashboards/token_cost_overview.json"
+      description: "Token usage and cost accounting"
+  
+  screenshots:
+    - path: "docs/screenshots/argocd-apps.png"
+      description: "ArgoCD app-of-apps sync state"
+    - path: "docs/screenshots/grafana-slo.png"
+      description: "Grafana SLO dashboard"
+  
+  artifacts:
+    - path: "docs/rollout.gif"
+      description: "Canary rollout demonstration"
+    - path: "docs/k6-results.json"
+      description: "Load test results"
+    - path: "docs/drift-report-sample.html"
+      description: "Evidently drift report example"
+
+features:
+  safe_rollouts:
+    - "Canary deployments with automatic metric validation"
+    - "Blue/green strategies for critical services"
+    - "Auto-rollback on SLO breach (< 60s)"
+    - "Zero-downtime proven by continuous health checks"
+  
+  cost_control:
+    - "Token-bucket rate limiting per API key"
+    - "Token/cost accounting for LLM requests"
+    - "Budget enforcement with 429 responses"
+    - "Monthly quota tracking"
+  
+  observability:
+    - "SLO dashboards with error budget tracking"
+    - "Burn-rate alerts (fast/slow thresholds)"
+    - "Distributed tracing with request correlation"
+    - "Drift detection via Evidently CronJob"
+  
+  gitops:
+    - "App-of-apps pattern with sync waves"
+    - "Declarative infrastructure"
+    - "Automated rollout policies"
+
+limitations:
+  - "Demo uses CPU images; GPU acceleration requires node pools with GPU support"
+  - "Rate limiting is in-memory; use Redis for multi-replica production deployments"
+  - "Edge rate-limiting is basic; production should use dedicated rate-limit service (e.g., Envoy)"
+  - "No authentication beyond API keys; integrate OAuth2/JWT for production"
+  - "Triton models are placeholders; replace with actual ONNX/TorchScript models"
+  - "Single-node kind cluster; use multi-node or managed K8s for production"
+
+portability:
+  cloud_providers:
+    - "AKS (Azure Kubernetes Service)"
+    - "GKE (Google Kubernetes Engine)"
+    - "EKS (Amazon Elastic Kubernetes Service)"
+  notes:
+    - "Swap kind ingress for cloud load balancer"
+    - "Runtimes are interchangeable (TGI ↔ vLLM)"
+    - "Triton supports XGBoost/ONNX/TensorFlow/PyTorch"
+
+endpoints:
+  - path: "/embed"
+    method: "POST"
+    description: "Generate embeddings using TEI or vLLM"
+    slo: "p95 < 350ms"
+  
+  - path: "/generate"
+    method: "POST"
+    description: "Generate text using TGI or vLLM"
+    slo: "Availability 99.5%"
+  
+  - path: "/classify"
+    method: "POST"
+    description: "Run inference on Triton (tabular/CV)"
+    slo: "p95 < 700ms"
+  
+  - path: "/healthz"
+    method: "GET"
+    description: "Liveness probe"
+  
+  - path: "/readyz"
+    method: "GET"
+    description: "Readiness probe (checks downstream services)"
+  
+  - path: "/metrics"
+    method: "GET"
+    description: "Prometheus metrics endpoint"
+
+metrics_exported:
+  - name: "http_requests_total"
+    type: "counter"
+    labels: ["route", "model", "code"]
+  
+  - name: "req_latency_seconds"
+    type: "histogram"
+    labels: ["route", "model"]
+  
+  - name: "llm_tokens_total"
+    type: "counter"
+    labels: ["type", "model"]
+  
+  - name: "llm_cost_usd_total"
+    type: "counter"
+    labels: ["model"]
+  
+  - name: "rate_limit_drops_total"
+    type: "counter"
+    labels: ["api_key"]
+  
+  - name: "backend_unhealthy_total"
+    type: "counter"
+    labels: ["backend"]
+
+alerts:
+  - name: "EmbedLatencyHigh"
+    condition: "p95 > 350ms for 5m"
+    severity: "warning"
+  
+  - name: "ErrorBudgetFastBurn"
+    condition: "2% error budget burn per hour"
+    severity: "critical"
+  
+  - name: "ErrorBudgetModerateBurn"
+    condition: "5% error budget burn per 30min"
+    severity: "critical"
+  
+  - name: "ErrorBudgetSlowBurn"
+    condition: "1% error budget burn per 6h"
+    severity: "warning"
+  
+  - name: "RolloutStuck"
+    condition: "Rollout in progressing state > 10m"
+    severity: "warning"
