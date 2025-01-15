@@ -1,0 +1,104 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: gateway
+  namespace: ml-ops
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+      - name: gateway
+        image: ghcr.io/yourhandle/k8s-model-serving-playbook:latest
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: MOCK_BACKENDS
+          value: "true"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+  strategy:
+    canary:
+      maxSurge: "25%"
+      maxUnavailable: 0
+      steps:
+      - setWeight: 10
+      - pause: {duration: 2m}
+      - analysis:
+          templates:
+          - templateName: success-rate
+          args:
+          - name: service-name
+            value: gateway
+      - setWeight: 25
+      - pause: {duration: 2m}
+      - analysis:
+          templates:
+          - templateName: success-rate
+          - templateName: latency
+      - setWeight: 50
+      - pause: {}  # Manual gate
+      - setWeight: 100
+      canaryService: gateway-canary
+      stableService: gateway-stable
+      trafficRouting:
+        nginx:
+          stableIngress: gateway
+          annotationPrefix: nginx.ingress.kubernetes.io
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-stable
+  namespace: ml-ops
+spec:
+  selector:
+    app: gateway
+  ports:
+  - port: 80
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-canary
+  namespace: ml-ops
+spec:
+  selector:
+    app: gateway
+  ports:
+  - port: 80
+    targetPort: 8000
