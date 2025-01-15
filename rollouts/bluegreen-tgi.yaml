@@ -1,0 +1,92 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: tgi
+  namespace: ml-ops
+spec:
+  replicas: 2
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: tgi
+  template:
+    metadata:
+      labels:
+        app: tgi
+    spec:
+      containers:
+      - name: tgi
+        image: ghcr.io/huggingface/text-generation-inference:1.4.0
+        args:
+          - "--model-id=microsoft/phi-2"
+          - "--port=8080"
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: MODEL_ID
+          value: "microsoft/phi-2"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: 2000m
+            memory: 4Gi
+  strategy:
+    blueGreen:
+      activeService: tgi-active
+      previewService: tgi-preview
+      autoPromotionEnabled: false
+      scaleDownDelaySeconds: 30
+      prePromotionAnalysis:
+        templates:
+        - templateName: tgi-health-check
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tgi-active
+  namespace: ml-ops
+spec:
+  selector:
+    app: tgi
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tgi-preview
+  namespace: ml-ops
+spec:
+  selector:
+    app: tgi
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tgi
+  namespace: ml-ops
+spec:
+  selector:
+    app: tgi
+  ports:
+  - port: 8080
+    targetPort: 8080
