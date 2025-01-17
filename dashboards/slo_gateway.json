@@ -1,0 +1,44 @@
+{
+  "dashboard": {
+    "title": "Gateway SLO Dashboard",
+    "uid": "gateway-slo",
+    "panels": [
+      {
+        "title": "Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(http_requests_total[5m])) by (route)"
+          }
+        ]
+      },
+      {
+        "title": "Success Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(http_requests_total{code=~\"2..\"}[5m])) / sum(rate(http_requests_total[5m]))"
+          }
+        ]
+      },
+      {
+        "title": "P95 Latency by Route",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum(rate(req_latency_seconds_bucket[5m])) by (route, le))"
+          }
+        ]
+      },
+      {
+        "title": "Error Budget Remaining",
+        "type": "gauge",
+        "targets": [
+          {
+            "expr": "(1 - sum(rate(http_requests_total{code=~\"5..\"}[30d])) / sum(rate(http_requests_total[30d]))) / 0.001 * 100"
+          }
+        ]
+      }
+    ]
+  }
+}
