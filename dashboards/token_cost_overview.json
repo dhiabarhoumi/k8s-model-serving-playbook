@@ -1,0 +1,44 @@
+{
+  "dashboard": {
+    "title": "Token Cost Overview",
+    "uid": "token-cost",
+    "panels": [
+      {
+        "title": "Tokens per Second",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(llm_tokens_total[5m])) by (type, model)"
+          }
+        ]
+      },
+      {
+        "title": "Cost per Hour (USD)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(llm_cost_usd_total[1h])) by (model) * 3600"
+          }
+        ]
+      },
+      {
+        "title": "Total Cost (Last 24h)",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(increase(llm_cost_usd_total[24h]))"
+          }
+        ]
+      },
+      {
+        "title": "Token Distribution",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "sum(llm_tokens_total) by (model)"
+          }
+        ]
+      }
+    ]
+  }
+}
