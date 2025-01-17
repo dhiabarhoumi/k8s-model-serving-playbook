@@ -1,0 +1,29 @@
+prometheus:
+  enabled: true
+  server:
+    retention: "15d"
+    persistentVolume:
+      enabled: true
+      size: 8Gi
+
+grafana:
+  enabled: true
+  adminPassword: admin
+  persistence:
+    enabled: true
+    size: 2Gi
+  dashboards:
+    default:
+      slo-gateway:
+        file: dashboards/slo_gateway.json
+      token-cost:
+        file: dashboards/token_cost_overview.json
+
+loki:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 10Gi
+  config:
+    retention_enabled: true
+    retention_period: 168h
