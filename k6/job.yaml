@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-embed-test
+  namespace: ml-ops
+spec:
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: k6
+        image: grafana/k6:0.48.0
+        command: ["k6", "run", "/scripts/k6_embed.js"]
+        env:
+        - name: GATEWAY_URL
+          value: "http://gateway-stable.ml-ops.svc.cluster.local"
+        volumeMounts:
+        - name: scripts
+          mountPath: /scripts
+      volumes:
+      - name: scripts
+        configMap:
+          name: k6-scripts
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k6-scripts
+  namespace: ml-ops
+data:
+  k6_embed.js: |
+    # Content injected from k6/k6_embed.js
