@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: drift-monitor
+  namespace: ml-ops
+spec:
+  schedule: "0 * * * *"  # Every hour
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: drift-monitor
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: drift-detector
+            image: python:3.11-slim
+            command:
+            - /bin/bash
+            - -c
+            - |
+              pip install -q evidently==0.4.14 pandas requests
+              cd /workspace
+              python payload_sampler.py /tmp/samples.json
+              python drift_report.py /tmp/samples.json /tmp/report.html
+              # Copy report to persistent volume
+              cp /tmp/report.html /reports/drift_$(date +%Y%m%d_%H%M%S).html
+              cp /tmp/report_summary.json /reports/latest_summary.json
+            volumeMounts:
+            - name: scripts
+              mountPath: /workspace
+            - name: reports
+              mountPath: /reports
+          volumes:
+          - name: scripts
+            configMap:
+              name: drift-scripts
+          - name: reports
+            persistentVolumeClaim:
+              claimName: drift-reports
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: drift-reports
+  namespace: ml-ops
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: drift-scripts
+  namespace: ml-ops
+data:
+  payload_sampler.py: |
+    # Content from drift/payload_sampler.py
+  drift_report.py: |
+    # Content from drift/drift_report.py
