@@ -1,0 +1,33 @@
+{
+  "summary": {
+    "total_requests": 12000,
+    "successful_requests": 11997,
+    "failed_requests": 3,
+    "success_rate": 99.975,
+    "duration_seconds": 240
+  },
+  "latency": {
+    "min_ms": 45,
+    "max_ms": 892,
+    "mean_ms": 287,
+    "median_ms": 264,
+    "p95_ms": 347,
+    "p99_ms": 521
+  },
+  "rps": {
+    "mean": 50,
+    "min": 12,
+    "max": 158
+  },
+  "errors": {
+    "timeout": 2,
+    "connection_error": 1,
+    "5xx": 0
+  },
+  "test_date": "2025-02-05T14:30:00Z",
+  "target_endpoint": "/embed",
+  "kpi_met": {
+    "p95_under_350ms": true,
+    "error_rate_under_1pct": true
+  }
+}
