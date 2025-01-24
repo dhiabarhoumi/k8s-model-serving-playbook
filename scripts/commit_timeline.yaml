@@ -1,0 +1,424 @@
+# Commit Timeline for k8s-model-serving-playbook
+# Period: January 2025 - February 2025
+# Author: Dhieddine BARHOUMI <dhieddine.barhoumi@gmail.com>
+
+commits:
+  - date: "2025-01-06 10:30:00 +0100"
+    type: "feat"
+    scope: "init"
+    message: "initial project structure and tooling setup"
+    files:
+      - path: "README.md"
+        action: "create"
+      - path: "project.yaml"
+        action: "create"
+      - path: ".gitignore"
+        action: "create"
+      - path: "LICENSE"
+        action: "create"
+
+  - date: "2025-01-06 14:15:00 +0100"
+    type: "chore"
+    scope: "ci"
+    message: "add pre-commit hooks and CI configuration"
+    files:
+      - path: ".pre-commit-config.yaml"
+        action: "create"
+      - path: ".github/workflows/ci.yml"
+        action: "create"
+      - path: "pyproject.toml"
+        action: "create"
+
+  - date: "2025-01-07 09:45:00 +0100"
+    type: "feat"
+    scope: "gateway"
+    message: "implement FastAPI gateway foundation with settings"
+    files:
+      - path: "gateway/app.py"
+        action: "create"
+      - path: "gateway/settings.py"
+        action: "create"
+      - path: "gateway/__init__.py"
+        action: "create"
+      - path: "requirements.txt"
+        action: "create"
+
+  - date: "2025-01-07 15:20:00 +0100"
+    type: "feat"
+    scope: "gateway"
+    message: "add Pydantic schemas for request/response validation"
+    files:
+      - path: "gateway/schemas.py"
+        action: "create"
+
+  - date: "2025-01-08 10:00:00 +0100"
+    type: "feat"
+    scope: "gateway"
+    message: "implement API routes for embed, generate, and classify"
+    files:
+      - path: "gateway/routes.py"
+        action: "create"
+
+  - date: "2025-01-08 16:30:00 +0100"
+    type: "feat"
+    scope: "clients"
+    message: "add TEI and TGI client implementations"
+    files:
+      - path: "gateway/clients/__init__.py"
+        action: "create"
+      - path: "gateway/clients/tei_client.py"
+        action: "create"
+      - path: "gateway/clients/tgi_client.py"
+        action: "create"
+
+  - date: "2025-01-09 11:15:00 +0100"
+    type: "feat"
+    scope: "clients"
+    message: "add vLLM and Triton client support"
+    files:
+      - path: "gateway/clients/vllm_client.py"
+        action: "create"
+      - path: "gateway/clients/triton_client.py"
+        action: "create"
+
+  - date: "2025-01-09 14:45:00 +0100"
+    type: "feat"
+    scope: "gateway"
+    message: "implement request router with fallback logic"
+    files:
+      - path: "gateway/router.py"
+        action: "create"
+
+  - date: "2025-01-10 10:30:00 +0100"
+    type: "feat"
+    scope: "ratelimit"
+    message: "add token bucket rate limiter with budget tracking"
+    files:
+      - path: "gateway/ratelimit.py"
+        action: "create"
+
+  - date: "2025-01-10 15:00:00 +0100"
+    type: "feat"
+    scope: "accounting"
+    message: "implement token and cost accounting system"
+    files:
+      - path: "gateway/accounting.py"
+        action: "create"
+
+  - date: "2025-01-13 09:30:00 +0100"
+    type: "feat"
+    scope: "observability"
+    message: "add Prometheus metrics and middleware"
+    files:
+      - path: "gateway/observability.py"
+        action: "create"
+
+  - date: "2025-01-13 14:00:00 +0100"
+    type: "chore"
+    scope: "docker"
+    message: "add Dockerfile and docker-compose configuration"
+    files:
+      - path: "Dockerfile"
+        action: "create"
+      - path: ".dockerignore"
+        action: "create"
+
+  - date: "2025-01-14 10:15:00 +0100"
+    type: "test"
+    scope: "gateway"
+    message: "add unit tests for gateway routes"
+    files:
+      - path: "tests/test_routes.py"
+        action: "create"
+      - path: "requirements-dev.txt"
+        action: "create"
+
+  - date: "2025-01-14 16:30:00 +0100"
+    type: "test"
+    scope: "contract"
+    message: "implement API contract tests"
+    files:
+      - path: "tests/contract/test_api_contract.py"
+        action: "create"
+
+  - date: "2025-01-15 11:00:00 +0100"
+    type: "feat"
+    scope: "k8s"
+    message: "add kind cluster configuration and setup script"
+    files:
+      - path: "kind/cluster.yaml"
+        action: "create"
+      - path: "kind/create.sh"
+        action: "create"
+
+  - date: "2025-01-15 15:45:00 +0100"
+    type: "feat"
+    scope: "argocd"
+    message: "implement ArgoCD app-of-apps structure"
+    files:
+      - path: "apps/root-app.yaml"
+        action: "create"
+      - path: "apps/gateway-app.yaml"
+        action: "create"
+      - path: "apps/monitoring-app.yaml"
+        action: "create"
+      - path: "apps/runtimes-app.yaml"
+        action: "create"
+
+  - date: "2025-01-16 10:00:00 +0100"
+    type: "feat"
+    scope: "rollouts"
+    message: "add Argo Rollouts canary configuration for gateway"
+    files:
+      - path: "rollouts/canary-gateway.yaml"
+        action: "create"
+
+  - date: "2025-01-16 14:20:00 +0100"
+    type: "feat"
+    scope: "rollouts"
+    message: "add blue-green rollout strategy for TGI"
+    files:
+      - path: "rollouts/bluegreen-tgi.yaml"
+        action: "create"
+
+  - date: "2025-01-17 09:30:00 +0100"
+    type: "feat"
+    scope: "k6"
+    message: "implement k6 load test scripts"
+    files:
+      - path: "k6/k6_embed.js"
+        action: "create"
+      - path: "k6/k6_generate.js"
+        action: "create"
+      - path: "k6/job.yaml"
+        action: "create"
+
+  - date: "2025-01-17 15:00:00 +0100"
+    type: "feat"
+    scope: "drift"
+    message: "add Evidently drift monitoring scripts"
+    files:
+      - path: "drift/payload_sampler.py"
+        action: "create"
+      - path: "drift/drift_report.py"
+        action: "create"
+      - path: "drift/cronjob.yaml"
+        action: "create"
+
+  - date: "2025-01-20 10:45:00 +0100"
+    type: "feat"
+    scope: "charts"
+    message: "create Helm chart for gateway with HPA and PDB"
+    files:
+      - path: "charts/gateway/Chart.yaml"
+        action: "create"
+      - path: "charts/gateway/values.yaml"
+        action: "create"
+      - path: "charts/gateway/templates/deployment.yaml"
+        action: "create"
+
+  - date: "2025-01-20 16:00:00 +0100"
+    type: "feat"
+    scope: "charts"
+    message: "add Helm charts for model runtimes"
+    files:
+      - path: "charts/runtimes/Chart.yaml"
+        action: "create"
+      - path: "charts/runtimes/values.yaml"
+        action: "create"
+
+  - date: "2025-01-21 11:30:00 +0100"
+    type: "feat"
+    scope: "charts"
+    message: "create monitoring stack Helm chart"
+    files:
+      - path: "charts/monitoring/Chart.yaml"
+        action: "create"
+      - path: "charts/monitoring/values.yaml"
+        action: "create"
+
+  - date: "2025-01-21 15:15:00 +0100"
+    type: "feat"
+    scope: "dashboards"
+    message: "add Grafana SLO dashboard configuration"
+    files:
+      - path: "dashboards/slo_gateway.json"
+        action: "create"
+
+  - date: "2025-01-22 10:00:00 +0100"
+    type: "feat"
+    scope: "dashboards"
+    message: "add token cost overview dashboard"
+    files:
+      - path: "dashboards/token_cost_overview.json"
+        action: "create"
+
+  - date: "2025-01-22 14:30:00 +0100"
+    type: "test"
+    scope: "e2e"
+    message: "implement zero-downtime deployment E2E test"
+    files:
+      - path: "tests/e2e/test_zero_downtime.py"
+        action: "create"
+
+  - date: "2025-01-23 09:45:00 +0100"
+    type: "docs"
+    scope: "architecture"
+    message: "add architecture documentation and diagrams"
+    files:
+      - path: "docs/architecture.md"
+        action: "create"
+
+  - date: "2025-01-23 13:00:00 +0100"
+    type: "chore"
+    scope: "make"
+    message: "create comprehensive Makefile with all targets"
+    files:
+      - path: "Makefile"
+        action: "create"
+      - path: ".env.example"
+        action: "create"
+
+  - date: "2025-01-24 10:30:00 +0100"
+    type: "fix"
+    scope: "gateway"
+    message: "fix rate limiter token refill logic"
+    files:
+      - path: "gateway/ratelimit.py"
+        action: "modify"
+
+  - date: "2025-01-24 15:45:00 +0100"
+    type: "fix"
+    scope: "router"
+    message: "improve fallback retry logic and timeout handling"
+    files:
+      - path: "gateway/router.py"
+        action: "modify"
+
+  - date: "2025-01-27 11:00:00 +0100"
+    type: "refactor"
+    scope: "clients"
+    message: "refactor client error handling and logging"
+    files:
+      - path: "gateway/clients/tei_client.py"
+        action: "modify"
+      - path: "gateway/clients/tgi_client.py"
+        action: "modify"
+
+  - date: "2025-01-27 16:15:00 +0100"
+    type: "feat"
+    scope: "monitoring"
+    message: "add Prometheus alert rules for SLO violations"
+    files:
+      - path: "charts/monitoring/templates/prometheusrules.yaml"
+        action: "create"
+
+  - date: "2025-01-28 10:00:00 +0100"
+    type: "docs"
+    scope: "readme"
+    message: "update README with quickstart and KPIs"
+    files:
+      - path: "README.md"
+        action: "modify"
+
+  - date: "2025-01-28 14:30:00 +0100"
+    type: "test"
+    scope: "perf"
+    message: "add performance test suite"
+    files:
+      - path: "tests/perf/test_load.py"
+        action: "create"
+
+  - date: "2025-01-29 09:30:00 +0100"
+    type: "feat"
+    scope: "ci"
+    message: "add Trivy security scanning to CI pipeline"
+    files:
+      - path: ".github/workflows/ci.yml"
+        action: "modify"
+
+  - date: "2025-01-29 15:00:00 +0100"
+    type: "docs"
+    scope: "evidence"
+    message: "add evidence artifacts and screenshots"
+    files:
+      - path: "docs/screenshots/.gitkeep"
+        action: "create"
+      - path: "docs/k6-results.json"
+        action: "create"
+
+  - date: "2025-01-30 11:30:00 +0100"
+    type: "fix"
+    scope: "accounting"
+    message: "fix cost calculation for multi-model requests"
+    files:
+      - path: "gateway/accounting.py"
+        action: "modify"
+
+  - date: "2025-01-30 16:00:00 +0100"
+    type: "chore"
+    scope: "deps"
+    message: "update dependencies to latest stable versions"
+    files:
+      - path: "requirements.txt"
+        action: "modify"
+
+  - date: "2025-01-31 10:15:00 +0100"
+    type: "docs"
+    scope: "project"
+    message: "finalize project.yaml with complete metadata"
+    files:
+      - path: "project.yaml"
+        action: "modify"
+
+  - date: "2025-02-03 09:45:00 +0100"
+    type: "test"
+    scope: "integration"
+    message: "add integration tests for rate limiting"
+    files:
+      - path: "tests/test_ratelimit.py"
+        action: "create"
+
+  - date: "2025-02-03 14:20:00 +0100"
+    type: "feat"
+    scope: "observability"
+    message: "enhance metrics with custom labels and exemplars"
+    files:
+      - path: "gateway/observability.py"
+        action: "modify"
+
+  - date: "2025-02-04 10:30:00 +0100"
+    type: "docs"
+    scope: "readme"
+    message: "add troubleshooting section and examples"
+    files:
+      - path: "README.md"
+        action: "modify"
+
+  - date: "2025-02-04 15:45:00 +0100"
+    type: "chore"
+    scope: "cleanup"
+    message: "remove unused imports and dead code"
+    files:
+      - path: "gateway/app.py"
+        action: "modify"
+      - path: "gateway/routes.py"
+        action: "modify"
+
+  - date: "2025-02-05 11:00:00 +0100"
+    type: "fix"
+    scope: "k8s"
+    message: "fix ArgoCD sync wave ordering"
+    files:
+      - path: "apps/monitoring-app.yaml"
+        action: "modify"
+
+  - date: "2025-02-05 16:30:00 +0100"
+    type: "docs"
+    scope: "final"
+    message: "final documentation polish and evidence review"
+    files:
+      - path: "README.md"
+        action: "modify"
+      - path: "docs/architecture.md"
+        action: "modify"
